@@ -1,8 +1,22 @@
 import pickle
+import re
 from requests import Session
 from django.core.management.base import BaseCommand, CommandError
 from django.conf import settings
 import pyotp
+
+
+def complete_consent(s, response):
+    """If SSO stopped at its "Authorize ... Continue" page, click Continue.
+
+    Returns the response after consent (the feed), or the original response.
+    """
+    if "sso.iitb.ac.in/authorize" not in response.url:
+        return response
+    nonce = re.search(r"name=[\"']?nonce[\"']?[^>]*value=[\"']?([^\"' >]+)", response.text)
+    if not nonce:
+        raise CommandError("SSO consent form not found")
+    return s.post(response.url, data={"nonce": nonce.group(1)}, verify=False, timeout=10)
 
 
 class Command(BaseCommand):
@@ -26,7 +40,8 @@ class Command(BaseCommand):
                 "password": settings.LDAP_PASSWORD,
                 "remember": "on",
                 "redir": "/",
-                "totp": int(pyotp.TOTP(settings.SSO_TOTP_TOKEN).now()),
+                # Keep as string: int() drops leading zeros ("012345" -> 12345)
+                "totp": pyotp.TOTP(settings.SSO_TOTP_TOKEN).now(),
             },
             allow_redirects=True,
         )

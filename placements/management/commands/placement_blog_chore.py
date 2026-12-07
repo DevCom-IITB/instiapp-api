@@ -14,6 +14,7 @@ from bodies.models import Body
 from placements.models import BlogEntry
 from helpers.misc import table_to_markdown
 from placements.cache import invalidate_blog_cache
+from placements.management.commands.sso_login_chore import complete_consent
 
 
 class ProfileFetcher:
@@ -115,6 +116,7 @@ def fill_blog(url, body_name, url_val):
             s = pickle.load(f)
 
         response = s.get(url, verify=False, timeout=10)
+        response = complete_consent(s, response)
         feeds = feedparser.parse(response.content)
 
         if not feeds.get("feed"):
