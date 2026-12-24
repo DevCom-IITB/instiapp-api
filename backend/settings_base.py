@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     "internship",
     "placementblogs",
     "popup_notification.apps.PopupNotificationConfig",
+    "maps.apps.MapsConfig"
 ]
 
 MIDDLEWARE = [

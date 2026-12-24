@@ -88,6 +88,7 @@ base_urlpatterns = [
         {"sitemaps": sitemaps()},
         name="django.contrib.sitemaps.views.sitemap",
     ),
+    path("api/maps/", include("maps.urls")),
 ]
 
 urlpatterns = [

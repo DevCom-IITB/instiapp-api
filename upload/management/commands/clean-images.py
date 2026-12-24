@@ -7,6 +7,9 @@ from events.models import Event
 from bodies.models import Body
 from venter.models import ComplaintImage
 from community.models import Community, CommunityPost
+from maps.models import Place 
+from django.db.models import Q, TextField
+from django.db.models.functions import Cast
 
 
 class Command(BaseCommand):
@@ -36,7 +39,11 @@ class Command(BaseCommand):
                 ),
                 CommunityPost.objects.filter(image_url__contains=url),
                 Product.objects.filter(product_image__contains=url),
-            ]
+                Place.objects.annotate(
+        photo_urls_text=Cast("photo_urls", TextField())
+    ).filter(photo_urls_text__contains=url),
+]
+            
 
             # Look for claimants
             for query in queries:
@@ -67,13 +74,17 @@ class Command(BaseCommand):
             if (
                 not image.claimant  # pylint: disable=R0916
                 or (
-                    not isinstance(image.claimant, Community)
+                    not isinstance(image.claimant, (Community,Place))
                     and image.picture.url not in image.claimant.image_url
                 )
                 or (
                     isinstance(image.claimant, Community)
                     and image.picture.url not in image.claimant.logo_image
                     and image.picture.url not in image.claimant.cover_image
+                )
+                or (
+                    isinstance(image.claimant, Place)
+                    and image.picture.url not in image.claimant.photo_urls
                 )
             ):
                 print(
