@@ -11,6 +11,7 @@ class Hostel(models.Model):
     short_name = models.CharField(max_length=25, blank=True)
     long_name = models.CharField(max_length=100, blank=True)
     mess_gsheet = models.URLField(null=True, blank=True)
+    last_updated = models.DateTimeField(null=True, editable=False)
 
     def __str__(self):
         return self.name

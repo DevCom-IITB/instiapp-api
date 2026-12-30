@@ -24,6 +24,24 @@ def get_mess(request):
     return Response(HostelSerializer(queryset, many=True).data)
 
 
+@api_view(["GET"])
+def get_menu_last_updated(request, hostel):
+    """Return the sheet modification time for a hostel code such as H19 or tansa."""
+    short_name = hostel
+    if hostel[0].upper() == "H" and hostel[1:].isdigit():
+        short_name = hostel[1:]
+
+    last_updated = (
+        Hostel.objects.filter(short_name__iexact=short_name)
+        .values_list("last_updated", flat=True)
+        .first()
+    )
+    if last_updated is None:
+        return Response({"hostel": hostel, "success": False}, status=404)
+
+    return Response({"hostel": hostel, "last_updated": last_updated, "success": True})
+
+
 @api_view(
     [
         "GET",

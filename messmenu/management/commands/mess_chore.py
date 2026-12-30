@@ -1,9 +1,16 @@
 """Mess menu chore."""
+import logging
+
 import gspread
 from django.core.management.base import BaseCommand
+from django.db import transaction
+from django.utils.dateparse import parse_datetime
 from oauth2client.service_account import ServiceAccountCredentials
+from requests.exceptions import RequestException
 from messmenu.models import MenuEntry
 from messmenu.models import Hostel
+
+logger = logging.getLogger(__name__)
 
 
 def update_day(sheet, day, hostel):
@@ -25,15 +32,19 @@ def update_day(sheet, day, hostel):
 
 def fetch_hostel(client, hostel):
     """Update menu of one hostel."""
-    # Open Google sheet
-    sheet = client.open_by_url(hostel.mess_gsheet).sheet1
+    spreadsheet = client.open_by_url(hostel.mess_gsheet)
+    try:
+        last_updated = parse_datetime(spreadsheet.get_lastUpdateTime())
+    except (gspread.exceptions.APIError, RequestException):
+        logger.warning("Could not read sheet modification time for %s", hostel.name)
+        last_updated = None
 
-    # Read
-    vals = sheet.get_all_values()
-
-    # Update all days
-    for i in range(1, 8):
-        update_day(vals, i, hostel)
+    vals = spreadsheet.sheet1.get_all_values()
+    with transaction.atomic():
+        for day in range(1, 8):
+            update_day(vals, day, hostel)
+        hostel.last_updated = last_updated
+        hostel.save(update_fields=["last_updated"])
 
 
 class Command(BaseCommand):
