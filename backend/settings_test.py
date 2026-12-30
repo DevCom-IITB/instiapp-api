@@ -32,8 +32,8 @@ LDAP_USERNAME = os.environ.get("LDAP_USERNAME", "")
 LDAP_PASSWORD = os.environ.get("LDAP_PASSWORD", "")
 
 # SSO Config
-SSO_TOKEN_URL = "https://gymkhana.iitb.ac.in/profiles/oauth/token/"
-SSO_PROFILE_URL = "https://gymkhana.iitb.ac.in/profiles/user/api/user/?fields=first_name,last_name,type,profile_picture,sex,username,email,program,contacts,insti_address,secondary_emails,mobile,roll_number"
+SSO_TOKEN_URL = "https://gymkhana.iitb.ac.in/sso/oauth/token/"
+SSO_PROFILE_URL = "https://gymkhana.iitb.ac.in/sso/user/api/user/?fields=first_name,last_name,type,profile_picture,sex,username,email,program,contacts,insti_address,secondary_emails,mobile,roll_number"
 SSO_CLIENT_ID = 'wcXeaPWFL4G3j2xA78JYEc3xZ6uZeoSwEW4xkbbx'
 SSO_CLIENT_ID_SECRET_BASE64 = 'd2NYZWFQV0ZMNEczajJ4QTc4SllFYzN4WjZ1WmVvU3dFVzR4a2JieDp2NnV0eVNVM0I4cnYxd1pIWGVkNnU3aHBZdDkwV1hBeXlWQml5ejM2QjQyNUEyS0hjb29yNVVGQk1MbTJJakRhUkM2WlYwY3h4RGdWRU5FdHFYTTl0cW1LY3piYnZORTRPenFDNHhBckdCU1JMMUx6cXVjQnBCWTJ0OFVqOEZ3bA=='
 # Password Login
